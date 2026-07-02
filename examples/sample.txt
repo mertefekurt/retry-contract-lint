@@ -1,0 +1,1 @@
+retry unlimited jitter none status all
