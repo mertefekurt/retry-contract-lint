@@ -1,36 +1,33 @@
 # Retry Contract Lint
 
-| | |
-| --- | --- |
-| Focus | API behavior |
-| Command | `retry-contract-lint` |
-| Inputs | text, JSON, JSONL, or CSV |
-| Output | Markdown or JSON |
-
 ![Retry Contract Lint cover](assets/readme-cover.svg)
 
-Check integration retry contracts for jitter, bounds, and status filters. In practice it is a narrow guardrail for HTTP behavior, fixtures, SDK examples, auth, and contract drift: one command, a concrete report, and very little ceremony.
+## Where it helps
 
-## Policy surface
+This repository turns a tiny plain text into reviewable signals for API behavior.
 
-| Rule | Level | Why it matters |
-| --- | --- | --- |
-| `unlimited-retry` | high | retry count is unbounded |
-| `missing-jitter` | medium | jitter is missing |
-| `all-statuses` | low | all statuses are retried |
+| Detail | Value |
+| --- | --- |
+| Area | api contracts |
+| Entry | `retry-contract-lint` |
+| Input | plain text |
+| Output | terminal findings, optional JSON |
 
-## Local run
+## Signal route
+
+![Signal map](assets/readme-diagram.svg)
+
+| Signal | Level | What it flags | Fix direction |
+| --- | --- | --- | --- |
+| `unlimited-retry` | high | retry count is unbounded | use bounded retries |
+| `missing-jitter` | medium | jitter is missing | add jitter to backoff |
+| `all-statuses` | low | all statuses are retried | retry only safe transient statuses |
+
+## One-pass run
 
 ```bash
 git clone https://github.com/mertefekurt/retry-contract-lint.git
 cd retry-contract-lint
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e ".[dev]"
 retry-contract-lint examples/sample.txt
-retry-contract-lint examples/sample.txt --json
 ```
-
-## Why the sample fails
-
-`retry unlimited jitter none status all` is intentionally shaped to hit the rules above, so it is useful as a quick smoke test after edits.
